@@ -1,0 +1,8 @@
+flask
+flask-cors
+pandas
+numpy
+kiteconnect
+py_vollib
+python-dateutil
+requests

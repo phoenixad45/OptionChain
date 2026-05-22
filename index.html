@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Option Chain Dashboard | OPTIONCHAIN Analytics</title>
+    <link rel="stylesheet" href="style.css?v=formula-4">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="background-overlay"></div>
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+
+    <header class="glass-header">
+        <div class="logo">
+            <span class="logo-text">OPTIONCHAIN</span>
+            <span class="logo-badge">ANALYTICS</span>
+        </div>
+        <div class="header-controls">
+            <div class="view-toggles">
+                <button id="toggle-chain" class="icon-btn active" title="Toggle Option Chain">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="3" y1="15" x2="21" y2="15"></line><line x1="9" y1="9" x2="9" y2="21"></line><line x1="15" y1="9" x2="15" y2="21"></line></svg>
+                </button>
+                <button id="toggle-participant" class="icon-btn" title="Toggle Operator/Retailer View">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                </button>
+                <button id="toggle-oi" class="icon-btn active" title="Toggle OI & COI Charts">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                </button>
+                <button id="toggle-history" class="icon-btn active" title="Toggle COI History Chart">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                </button>
+                <button id="toggle-coi-volume" class="icon-btn" title="Toggle COI Volume Chart">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="18" y="3" width="4" height="18"></rect><rect x="10" y="8" width="4" height="13"></rect><rect x="2" y="13" width="4" height="8"></rect></svg>
+                </button>
+                <button id="toggle-future-stocks" class="icon-btn" title="Toggle Future Stocks Table">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"></path><path d="m19 9-5 5-4-4-3 3"></path></svg>
+                </button>
+                <button id="toggle-future-heatmap" class="icon-btn" title="Toggle Future Stock Heatmap">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 10h8"/><path d="M10 8v8"/></svg>
+                </button>
+            </div>
+            <select id="strike-count-selector" class="glass-select">
+                <option value="all">All Strikes</option>
+                <option value="10">10 Strikes (±5)</option>
+                <option value="20" selected>20 Strikes (±10)</option>
+                <option value="30">30 Strikes (±15)</option>
+                <option value="40">40 Strikes (±20)</option>
+            </select>
+            <select id="sheet-selector" class="glass-select">
+                <option value="nifty">NIFTY</option>
+                <option value="bank">BANKNIFTY</option>
+                <option value="fin">FINNIFTY</option>
+                <option value="mid">MIDCPNIFTY</option>
+                <option value="sensex">SENSEX</option>
+                <option value="stock">STOCK</option>
+            </select>
+            <div class="status-indicator">
+                <span class="dot"></span>
+                <span id="connection-status">Connecting...</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="dashboard-container">
+        <!-- Market Summary -->
+        <section class="summary-cards">
+            <div class="glass-card">
+                <h3 id="spot-symbol-name">SPOT LTP</h3>
+                <div class="value" id="spot-ltp">--</div>
+                <div class="change" id="spot-change">--</div>
+            </div>
+            <div class="glass-card">
+                <h3 id="fut-symbol-name">FUTURE LTP</h3>
+                <div class="value" id="fut-ltp">--</div>
+                <div class="change" id="fut-change">--</div>
+            </div>
+            <div class="glass-card">
+                <h3>INDIA VIX</h3>
+                <div class="value" id="vix-ltp">--</div>
+                <div class="change" id="vix-change">--</div>
+            </div>
+            <div class="glass-card highlight-card">
+                <h3>MAX PAIN</h3>
+                <div class="value" id="max-pain">--</div>
+                <div class="subtitle">Strike</div>
+            </div>
+        </section>
+
+        <!-- OI Summary Bar -->
+        <section class="oi-summary glass-panel">
+            <div class="oi-stat">
+                <span class="label">Total Call OI</span>
+                <span class="val call-color" id="call-oi-total">--</span>
+            </div>
+            <div class="oi-stat">
+                <span class="label">Total Put OI</span>
+                <span class="val put-color" id="put-oi-total">--</span>
+            </div>
+            <div class="oi-stat">
+                <span class="label">Call COI</span>
+                <span class="val call-color" id="call-coi-total">--</span>
+            </div>
+            <div class="oi-stat">
+                <span class="label">Put COI</span>
+                <span class="val put-color" id="put-coi-total">--</span>
+            </div>
+        </section>
+
+        <!-- MAX OI Summary Bar -->
+        <section class="oi-summary glass-panel" style="margin-top: 1rem;">
+            <div class="oi-stat">
+                <span class="label">MAX Call OI (Strike)</span>
+                <span class="val call-color" id="max-call-oi">--</span>
+            </div>
+            <div class="oi-stat">
+                <span class="label">MAX Put OI (Strike)</span>
+                <span class="val put-color" id="max-put-oi">--</span>
+            </div>
+            <div class="oi-stat">
+                <span class="label">MAX Call COI (Strike)</span>
+                <span class="val call-color" id="max-call-coi">--</span>
+            </div>
+            <div class="oi-stat">
+                <span class="label">MAX Put COI (Strike)</span>
+                <span class="val put-color" id="max-put-coi">--</span>
+            </div>
+            <div class="oi-stat">
+                <span class="label">MAX Call Volume (Strike)</span>
+                <span class="val call-color" id="max-call-volume">--</span>
+            </div>
+            <div class="oi-stat">
+                <span class="label">MAX Put Volume (Strike)</span>
+                <span class="val put-color" id="max-put-volume">--</span>
+            </div>
+        </section>
+
+        <section class="charts-section glass-panel participant-section" id="participant-chart-section" style="display: none;">
+            <div class="participant-chart-wrap">
+                <canvas id="participantPieChart"></canvas>
+            </div>
+            <div class="participant-formula-grid">
+                <div class="participant-formula-card">
+                    <span class="label">Buy Side</span>
+                    <span class="val positive" id="participant-buy-side">--</span>
+                </div>
+                <div class="participant-formula-card">
+                    <span class="label">Sell Side</span>
+                    <span class="val negative" id="participant-sell-side">--</span>
+                </div>
+                <div class="participant-formula-card">
+                    <span class="label">Max Call Volume</span>
+                    <span class="val call-color" id="participant-max-call-volume">--</span>
+                </div>
+                <div class="participant-formula-card">
+                    <span class="label">Max Put Volume</span>
+                    <span class="val put-color" id="participant-max-put-volume">--</span>
+                </div>
+                <div class="participant-formula-card">
+                    <span class="label">Call COI / Call Volume</span>
+                    <span class="val" id="participant-call-coi-volume">--</span>
+                </div>
+                <div class="participant-formula-card">
+                    <span class="label">Put COI / Put Volume</span>
+                    <span class="val" id="participant-put-coi-volume">--</span>
+                </div>
+                <div class="participant-formula-card">
+                    <span class="label">Call OI At Max Volume Strike</span>
+                    <span class="val" id="participant-call-oi-max-volume">--</span>
+                </div>
+                <div class="participant-formula-card">
+                    <span class="label">Put OI At Max Volume Strike</span>
+                    <span class="val" id="participant-put-oi-max-volume">--</span>
+                </div>
+            </div>
+        </section>
+        </div>
+
+        <!-- Charts Section -->
+        <section class="charts-section glass-panel" id="charts-section" style="display: flex; flex-direction: column; gap: 1.5rem;">
+            <div class="chart-container" id="oi-chart-container" style="width: 100%; height: 350px;">
+                <canvas id="oiChart"></canvas>
+            </div>
+            <div class="chart-container" id="coi-chart-container" style="width: 100%; height: 350px;">
+                <canvas id="chgOiChart"></canvas>
+            </div>
+        </section>
+
+        <!-- History Section -->
+        <section class="history-section glass-panel" id="history-section" style="display: none;">
+            <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                <div class="chart-wrapper">
+                    <div class="table-header" style="margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center;">
+                        <h2>COI History Tracker 1</h2>
+                        <div class="history-controls" style="display: flex; align-items: center; gap: 10px;">
+                            <label for="history-strike-selector-1" style="font-size: 0.9rem; font-weight: 600; color: var(--text-secondary);">Select Strike:</label>
+                            <select id="history-strike-selector-1" class="glass-select" style="min-width: 150px;">
+                                <option value="">Waiting for data...</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="chart-container" id="history-chart-container-1" style="width: 100%; height: 350px;">
+                        <canvas id="historyChart1"></canvas>
+                    </div>
+                </div>
+                <div class="chart-wrapper">
+                    <div class="table-header" style="margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center;">
+                        <h2>COI History Tracker 2</h2>
+                        <div class="history-controls" style="display: flex; align-items: center; gap: 10px;">
+                            <label for="history-strike-selector-2" style="font-size: 0.9rem; font-weight: 600; color: var(--text-secondary);">Select Strike:</label>
+                            <select id="history-strike-selector-2" class="glass-select" style="min-width: 150px;">
+                                <option value="">Waiting for data...</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="chart-container" id="history-chart-container-2" style="width: 100%; height: 350px;">
+                        <canvas id="historyChart2"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- COI Volume Section -->
+        <section class="coi-volume-section glass-panel" id="coi-volume-section" style="display: none;">
+            <div class="table-header" style="margin-bottom: 1rem;">
+                <h2>5 ATM Strike COI Volume Tracker</h2>
+            </div>
+            <div class="chart-container" id="coi-volume-chart-container" style="width: 100%; height: 400px;">
+                <canvas id="coiVolumeChart"></canvas>
+            </div>
+        </section>
+
+        <!-- Future Stock Websocket Data -->
+        <section class="future-stocks-section glass-panel" id="future-stocks-section" style="display: none;">
+            <div class="table-header">
+                <h2>Future Stock Heatmap</h2>
+                <div class="future-stock-controls">
+                    <select id="future-heatmap-metric" class="glass-select">
+                        <option value="priceChangePct" selected>Price %</option>
+                        <option value="chOi">Chg OI</option>
+                        <option value="oi">OI</option>
+                    </select>
+                    <select id="future-heatmap-filter" class="glass-select">
+                        <option value="positiveFirst" selected>Positive First</option>
+                        <option value="gainers">Gainers Only</option>
+                        <option value="losers">Losers Only</option>
+                        <option value="strongest">Strongest Move</option>
+                    </select>
+                    <select id="future-universe-filter" class="glass-select">
+                        <option value="all" selected>All</option>
+                        <option value="fnoStocks">FNO Stocks</option>
+                        <option value="nifty50">NIFTY 50</option>
+                    </select>
+                    <select id="future-heatmap-trend" class="glass-select">
+                        <option value="all" selected>All Trends</option>
+                        <option value="LONG BUILDUP">Long Buildup</option>
+                        <option value="LONG LIQUIDATION">Long Liquidation</option>
+                        <option value="SHORT COVERING">Short Covering</option>
+                        <option value="SHORT BUILDUP">Short Buildup</option>
+                    </select>
+                    <div class="last-updated" id="future-stocks-updated">Last update: --</div>
+                </div>
+            </div>
+            <div class="future-heatmap-summary" id="future-heatmap-summary">
+                <div class="heatmap-stat">
+                    <span class="label">Advancing</span>
+                    <span class="val positive" id="future-advancers">--</span>
+                </div>
+                <div class="heatmap-stat">
+                    <span class="label">Declining</span>
+                    <span class="val negative" id="future-decliners">--</span>
+                </div>
+                <div class="heatmap-stat">
+                    <span class="label">Top Gainer</span>
+                    <span class="val" id="future-top-gainer">--</span>
+                </div>
+                <div class="heatmap-stat">
+                    <span class="label">Top Loser</span>
+                    <span class="val" id="future-top-loser">--</span>
+                </div>
+            </div>
+            <div class="future-heatmap" id="future-heatmap">
+                <div class="empty-cell">Waiting for websocket data...</div>
+            </div>
+            <div class="table-container">
+                <table id="future-stocks-table">
+                    <thead>
+                        <tr>
+                            <th>Symbol</th>
+                            <th>LTP</th>
+                            <th>OI</th>
+                            <th>Chg OI</th>
+                            <th>Trend</th>
+                            <th>Open</th>
+                            <th>High</th>
+                            <th>Low</th>
+                            <th>Close</th>
+                        </tr>
+                    </thead>
+                    <tbody id="future-stocks-body">
+                        <tr><td colspan="9" class="empty-cell">Waiting for websocket data...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Option Chain Table -->
+        <section class="option-chain-section glass-panel" id="chain-section">
+            <div class="table-header">
+            <h2 id="chain-title">Live Option Chain</h2>
+                <div class="last-updated" id="last-updated">Last update: --</div>
+            </div>
+            <div class="table-container">
+                <table id="option-chain-table">
+                    <thead>
+                        <tr>
+                            <!-- CALLS -->
+                            <th colspan="8" class="call-header">CALLS</th>
+                            <th class="strike-header">STRIKE</th>
+                            <!-- PUTS -->
+                            <th colspan="8" class="put-header">PUTS</th>
+                        </tr>
+                        <tr class="sub-header">
+                            <th>Trend</th>
+                            <th>Delta</th>
+                            <th>OI</th>
+                            <th>Chg OI</th>
+                            <th>Volume</th>
+                            <th>Chg</th>
+                            <th>LTP</th>
+                            <th>IV</th>
+                            
+                            <th class="strike-col">PRICE</th>
+                            
+                            <th>IV</th>
+                            <th>LTP</th>
+                            <th>Chg</th>
+                            <th>Volume</th>
+                            <th>Chg OI</th>
+                            <th>OI</th>
+                            <th>Delta</th>
+                            <th>Trend</th>
+                        </tr>
+                    </thead>
+                    <tbody id="option-chain-body">
+                        <!-- Rows dynamically populated -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js?v=formula-4"></script>
+</body>
+</html>
